@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Инженерный конвертер — Сайт технического переводчика</title>
+<style>
+:root{
+  --navy:#0F172A;
+  --navy-2:#1E293B;
+  --line:#E2E8F0;
+  --bg:#F1F5F9;
+  --card:#FFFFFF;
+  --text:#0F172A;
+  --muted:#64748B;
+  --orange:#F59E0B;
+  --orange-dark:#D97706;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.45;
+}
+.topbar{background:var(--navy);color:#fff}
+.topbar-inner{
+  max-width:960px;margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{font-size:17px;font-weight:700;letter-spacing:.2px}
+.brand small{display:block;font-weight:400;font-size:12px;color:#CBD5E1;margin-top:2px}
+.back{
+  color:#FCD34D;text-decoration:none;font-size:14px;font-weight:600;
+  border:1px solid rgba(252,211,77,.4);padding:7px 14px;border-radius:8px;
+  transition:background .15s;
+}
+.back:hover{background:rgba(252,211,77,.12)}
+main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
+.intro h1{font-size:23px;font-weight:800;line-height:1.25}
+.intro p{color:var(--muted);font-size:14px;margin-top:6px;max-width:760px}
+.legend{
+  color:var(--muted);font-size:12.5px;margin-top:10px;
+  background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:9px 13px;
+}
+.toolbar{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.search{
+  flex:1;min-width:220px;padding:12px 15px;
+  border:1px solid var(--line);border-radius:10px;font-size:15px;
+  background:var(--card);color:var(--text);
+}
+.search::placeholder{color:#94A3B8}
+.search:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.btn-reset{
+  padding:12px 18px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--text);font-size:14px;font-weight:700;
+  cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s;
+}
+.btn-reset:hover{border-color:var(--orange);color:var(--orange-dark)}
+.no-results{display:none;text-align:center;color:var(--muted);padding:30px 10px;font-size:15px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  padding:20px;margin-top:16px;box-shadow:0 1px 3px rgba(15,23,42,.06);
+}
+.card.hidden{display:none}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.card-icon{
+  width:40px;height:40px;border-radius:10px;background:var(--navy);color:#FCD34D;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;flex-shrink:0;letter-spacing:.3px;
+}
+.card-head h2{font-size:17px;font-weight:800}
+.card-head small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.field label{
+  display:block;font-size:11.5px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;
+}
+.row{display:flex;align-items:stretch;gap:8px}
+.row input{
+  flex:1;min-width:0;padding:10px 13px;
+  border:1px solid var(--line);border-radius:10px;
+  font-size:17px;font-weight:600;color:var(--text);background:#fff;
+  font-variant-numeric:tabular-nums;
+}
+.row input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+.copy{
+  padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);
+  cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.copy:hover{border-color:var(--orange);color:var(--orange-dark);background:#FFFBEB}
+.copy:active{transform:translateY(1px)}
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+  background:var(--navy);color:#fff;padding:12px 22px;border-radius:10px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;
+  box-shadow:0 8px 20px rgba(15,23,42,.35);z-index:50;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){
+  main{padding:20px 14px 40px}
+  .intro h1{font-size:20px}
+  .fields{grid-template-columns:1fr}
+  .toolbar{margin-top:14px}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">Инженерный конвертер<small>Нефтегаз · Бурение · КИП</small></div>
+    <a class="back" href="index.html">← На главную</a>
+  </div>
+</div>
+
+<main>
+  <div class="intro">
+    <h1>Инженерный конвертер для технического переводчика</h1>
+    <p>Введите число в любое поле — остальные поля карточки пересчитаются мгновенно. Кнопка «Копировать» копирует значение вместе с единицей измерения (например, 145.04 psi).</p>
+    <div class="legend">1 bar = 14.5038 psi = 0.1 MPa = 1.01972 kgf/cm² &nbsp;·&nbsp; 1 m³/h = 150.96 bbl/d = 4.4029 GPM &nbsp;·&nbsp; 1 in = 25.4 mm &nbsp;·&nbsp; 1 ft = 304.8 mm &nbsp;·&nbsp; 1 lbf·ft = 1.35582 N·m</div>
+  </div>
+
+  <div class="toolbar">
+    <input id="search" class="search" type="search" autocomplete="off" placeholder="Поиск величины: давление, расход, температура…">
+    <button id="reset" class="btn-reset" type="button">Сбросить всё</button>
+  </div>
+  <div id="no-results" class="no-results">Ничего не найдено — измените запрос.</div>
+
+  <section class="card" data-title="давление pressure бар psi мпа мpa кгс kgf/cm2 kgf bar">
+    <div class="card-head">
+      <div class="card-icon">bar</div>
+      <div>
+        <h2>Давление</h2>
+        <small>bar ↔ psi ↔ МПа ↔ кгс/см²</small>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>Бар (bar)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="pressure" data-unit="bar">
+          <button class="copy" type="button" data-group="pressure" data-unit="bar">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>psi</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="pressure" data-unit="psi">
+          <button class="copy" type="button" data-group="pressure" data-unit="psi">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>МПа (MPa)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="pressure" data-unit="MPa">
+          <button class="copy" type="button" data-group="pressure" data-unit="MPa">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>кгс/см² (kgf/cm²)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="pressure" data-unit="kgf/cm²">
+          <button class="copy" type="button" data-group="pressure" data-unit="kgf/cm²">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-title="расход дебит flow м3 m3 баррели barrels bbl/d gpm галлоны">
+    <div class="card-head">
+      <div class="card-icon">m³</div>
+      <div>
+        <h2>Расход / Дебит</h2>
+        <small>м³/ч ↔ баррели/сутки ↔ галлоны/мин</small>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>м³/ч (m³/h)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="flow" data-unit="m³/h">
+          <button class="copy" type="button" data-group="flow" data-unit="m³/h">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>баррели/сутки (bbl/d)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="flow" data-unit="bbl/d">
+          <button class="copy" type="button" data-group="flow" data-unit="bbl/d">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>галлоны/мин (GPM)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="flow" data-unit="GPM">
+          <button class="copy" type="button" data-group="flow" data-unit="GPM">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-title="температура temperature цельсий celsius фаренгейт fahrenheit кельвин kelvin °c °f k">
+    <div class="card-head">
+      <div class="card-icon">°C</div>
+      <div>
+        <h2>Температура</h2>
+        <small>°C ↔ °F ↔ K</small>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>°C</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="temp" data-unit="°C">
+          <button class="copy" type="button" data-group="temp" data-unit="°C">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>°F</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="temp" data-unit="°F">
+          <button class="copy" type="button" data-group="temp" data-unit="°F">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>К (K)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="temp" data-unit="K">
+          <button class="copy" type="button" data-group="temp" data-unit="K">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-title="длина диаметр труб length diameter мм mm дюймы inch футы feet ft in">
+    <div class="card-head">
+      <div class="card-icon">mm</div>
+      <div>
+        <h2>Длина / Диаметр труб</h2>
+        <small>мм ↔ дюймы ↔ футы</small>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>мм (mm)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="length" data-unit="mm">
+          <button class="copy" type="button" data-group="length" data-unit="mm">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>дюймы (in)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="length" data-unit="in">
+          <button class="copy" type="button" data-group="length" data-unit="in">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>футы (ft)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="length" data-unit="ft">
+          <button class="copy" type="button" data-group="length" data-unit="ft">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" data-title="момент крутящий torque н·м нм n·m lbfft фунт-сила-фут lbf">
+    <div class="card-head">
+      <div class="card-icon">N·m</div>
+      <div>
+        <h2>Крутящий момент</h2>
+        <small>Н·м ↔ фунт-сила-фут</small>
+      </div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>Н·м (N·m)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="torque" data-unit="N·m">
+          <button class="copy" type="button" data-group="torque" data-unit="N·m">Копировать</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>фунт-сила-фут (lbf·ft)</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" data-group="torque" data-unit="lbf·ft">
+          <button class="copy" type="button" data-group="torque" data-unit="lbf·ft">Копировать</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+var CFG={
+  pressure:{bar:1,psi:14.5038,MPa:0.1,'kgf/cm²':1.01972},
+  flow:{'m³/h':1,'bbl/d':150.955,'GPM':4.40287},
+  length:{mm:1,in:1/25.4,ft:1/304.8},
+  torque:{'N·m':1,'lbf·ft':1.35582}
+};
+var inputs=Array.prototype.slice.call(document.querySelectorAll('input[data-unit]'));
+var toastEl=document.getElementById('toast');
+var toastTimer=null;
+
+function showToast(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove('show');},1800);
+}
+
+function toCelsius(v,u){return u==='°C'?v:(u==='°F'?(v-32)*5/9:v-273.15);}
+function fromCelsius(c,u){return u==='°C'?c:(u==='°F'?c*9/5+32:c+273.15);}
+
+function fmt(v){
+  if(!isFinite(v))return '';
+  if(v===0)return '0';
+  var a=Math.abs(v);
+  var d=a>=100?2:(a>=1?4:6);
+  var s=v.toFixed(d);
+  if(s.indexOf('.')>-1){s=s.replace(/0+$/,'').replace(/\.$/,'');}
+  return s;
+}
+
+inputs.forEach(function(inp){
+  inp.addEventListener('input',function(){
+    var g=inp.getAttribute('data-group');
+    var u=inp.getAttribute('data-unit');
+    var raw=inp.value.trim().replace(',','.').replace(/\s+/g,'');
+    var others=inputs.filter(function(o){return o!==inp&&o.getAttribute('data-group')===g;});
+    if(raw===''){
+      others.forEach(function(o){o.value='';});
+      return;
+    }
+    var v=parseFloat(raw);
+    if(!isFinite(v))return;
+    others.forEach(function(o){
+      var t=o.getAttribute('data-unit');
+      var res;
+      if(g==='temp'){res=fromCelsius(toCelsius(v,u),t);}
+      else{res=v/CFG[g][u]*CFG[g][t];}
+      o.value=fmt(res);
+    });
+  });
+});
+
+function fallbackCopy(text){
+  var ta=document.createElement('textarea');
+  ta.value=text;
+  ta.setAttribute('readonly','');
+  ta.style.position='fixed';
+  ta.style.opacity='0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok=false;
+  try{ok=document.execCommand('copy');}catch(e){ok=false;}
+  document.body.removeChild(ta);
+  return ok;
+}
+
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext){
+    var timeout=new Promise(function(resolve){
+      setTimeout(function(){resolve(fallbackCopy(text));},600);
+    });
+    return Promise.race([
+      navigator.clipboard.writeText(text).then(function(){return true;}).catch(function(){return fallbackCopy(text);}),
+      timeout
+    ]);
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+
+document.querySelectorAll('.copy').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    var g=btn.getAttribute('data-group');
+    var u=btn.getAttribute('data-unit');
+    var inp=inputs.find(function(o){return o.getAttribute('data-group')===g&&o.getAttribute('data-unit')===u;});
+    var val=inp?inp.value.trim():'';
+    if(!val){showToast('Поле пустое');return;}
+    copyText(val+' '+u).then(function(ok){
+      showToast(ok?'Скопировано!':'Не удалось скопировать');
+    });
+  });
+});
+
+var search=document.getElementById('search');
+var noRes=document.getElementById('no-results');
+var cards=Array.prototype.slice.call(document.querySelectorAll('.card'));
+
+function applyFilter(){
+  var q=search.value.trim().toLowerCase();
+  var visible=0;
+  cards.forEach(function(card){
+    var hay=(card.getAttribute('data-title')||'').toLowerCase();
+    var show=!q||hay.indexOf(q)>-1;
+    card.classList.toggle('hidden',!show);
+    if(show)visible++;
+  });
+  noRes.style.display=visible?'none':'block';
+}
+search.addEventListener('input',applyFilter);
+
+document.getElementById('reset').addEventListener('click',function(){
+  inputs.forEach(function(i){i.value='';});
+  search.value='';
+  applyFilter();
+  showToast('Поля сброшены');
+});
+</script>
+</body>
+</html>

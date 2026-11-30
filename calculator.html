@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор технического переводчика и LQA-редактора</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --navy:#0F172A;--navy-2:#1E293B;--line:#E2E8F0;--bg:#F1F5F9;--card:#FFFFFF;
+    --text:#0F172A;--muted:#64748B;--orange:#F59E0B;--orange-dark:#D97706;
+    --ok:#15803D;--ok-bg:#DCFCE7;--warn:#B45309;--warn-bg:#FEF3C7;--bad:#DC2626;--bad-bg:#FEE2E2;
+  }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  .topbar{background:var(--navy);color:#fff}
+  .topbar-inner{
+    max-width:960px;margin:0 auto;padding:12px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{font-weight:700;font-size:16px;letter-spacing:.2px;color:#fff;text-decoration:none}
+  .brand small{display:block;font-size:11.5px;font-weight:500;color:#94A3B8;letter-spacing:.4px}
+  .back{
+    color:#CBD5E1;text-decoration:none;font-size:13.5px;font-weight:600;
+    padding:8px 14px;border:1px solid rgba(255,255,255,.25);border-radius:8px;
+    transition:color .2s,border-color .2s;white-space:nowrap;flex:0 0 auto;
+  }
+  .back:hover{color:#fff;border-color:var(--orange)}
+  main{max-width:960px;margin:0 auto;padding:26px 20px 40px}
+  .intro{margin-bottom:20px}
+  .intro h1{font-size:23px;font-weight:800;color:var(--navy);letter-spacing:.2px}
+  .intro p{color:var(--muted);font-size:14.5px;margin-top:4px}
+  .tabs{display:flex;gap:6px;margin-bottom:20px;border-bottom:2px solid var(--line);overflow-x:auto}
+  .tabs [role=tab]{
+    appearance:none;border:0;background:none;cursor:pointer;font:inherit;
+    font-weight:600;font-size:14.5px;color:var(--muted);
+    padding:10px 16px;margin-bottom:-2px;border-bottom:2px solid transparent;
+    transition:color .2s,border-color .2s;white-space:nowrap;
+  }
+  .tabs [role=tab]:hover{color:var(--navy)}
+  .tabs [role=tab][aria-selected="true"]{color:var(--navy);border-color:var(--orange)}
+  .tabs [role=tab]:focus-visible{outline:2px solid var(--orange);outline-offset:-2px;border-radius:6px}
+  .grid{display:grid;gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px;box-shadow:0 1px 2px rgba(15,23,42,.05);
+  }
+  .card h2{
+    font-size:13px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.7px;margin-bottom:14px;
+  }
+  .card h2 + .card h2, .block + .block{margin-top:20px}
+  .block + .block{padding-top:18px;border-top:1px solid var(--line)}
+  @media(min-width:820px){
+    .grid{grid-template-columns:1fr 1fr}
+    .card-results{grid-column:1/-1}
+  }
+  .seg{display:flex;background:#E9EEF5;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px}
+  .seg label{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;
+    cursor:pointer;padding:8px 10px;border-radius:7px;transition:background .15s;
+  }
+  .seg label:has(input:checked){background:var(--navy)}
+  .seg input{
+    appearance:none;-webkit-appearance:none;width:15px;height:15px;margin:0;flex:0 0 auto;
+    border:2px solid #94A3B8;border-radius:50%;background:#fff;cursor:pointer;
+    transition:border-color .15s;
+  }
+  .seg input:checked{border:5px solid #fff}
+  .seg input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .seg span{font-size:13px;font-weight:600;color:var(--muted);transition:color .15s}
+  .seg label:has(input:checked) span{color:#fff}
+  .field{margin-top:14px}
+  .field > label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+  .field input[type=number]{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+    font:inherit;font-size:16px;font-weight:600;color:var(--navy);background:#fff;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field input[type=number]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,23,42,.08)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .opts{display:grid;gap:8px}
+  .opt{position:relative;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s;padding:12px 14px}
+  .opt:hover{border-color:#94A3B8}
+  .opt input{
+    appearance:none;-webkit-appearance:none;width:17px;height:17px;margin:0;flex:0 0 auto;
+    border:2px solid #94A3B8;border-radius:50%;background:#fff;cursor:pointer;
+    transition:border-color .15s;position:static;
+  }
+  .opt input:checked{border:5.5px solid var(--navy)}
+  .opt input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  .opt-body{display:flex;justify-content:space-between;align-items:center;gap:10px;flex:1}
+  .opt-name{font-weight:600;font-size:14.5px}
+  .opt-price{font-weight:700;color:var(--navy);font-size:14.5px;white-space:nowrap}
+  .opt:has(input:checked){border-color:var(--navy);background:#F8FAFC;box-shadow:inset 0 0 0 1px var(--navy)}
+  .opt:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
+  .check{display:flex;align-items:center;gap:10px;margin-top:16px;cursor:pointer;font-weight:600;font-size:14.5px;user-select:none}
+  .check input{width:18px;height:18px;accent-color:var(--navy);cursor:pointer;flex:0 0 auto}
+  .card-results{background:var(--navy);border-color:var(--navy-2);color:#fff}
+  .card-results h2{color:#94A3B8}
+  .res-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:11px 0;border-bottom:1px solid rgba(255,255,255,.12);
+  }
+  .res-row:last-of-type{border-bottom:0}
+  .res-row > span{color:#CBD5E1;font-size:14px;flex:0 0 auto}
+  .res-row strong{font-size:20px;font-weight:700;white-space:nowrap;text-align:right}
+  .res-row.hl strong{font-size:27px;color:var(--orange)}
+  .copy-btn{
+    margin-top:16px;width:100%;background:var(--orange);color:var(--navy);
+    border:0;border-radius:10px;padding:13px;font:inherit;font-weight:700;font-size:15px;
+    cursor:pointer;transition:background .15s,transform .1s;
+  }
+  .copy-btn:hover{background:var(--orange-dark);color:#fff}
+  .copy-btn:active{transform:translateY(1px)}
+  .copy-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .err-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+  .err-grid .field{margin-top:12px}
+  .err-grid .field > label em{font-style:normal;font-weight:500;color:#94A3B8;display:block;font-size:11.5px}
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;
+    font-weight:700;font-size:14.5px;margin-top:4px;
+  }
+  .badge::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .badge.bad{background:var(--bad-bg);color:var(--bad)}
+  .badge.none{background:#E2E8F0;color:var(--muted)}
+  .verdict-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 2px}
+  .verdict-row > span{color:#CBD5E1;font-size:14px}
+  .foot{max-width:960px;margin:0 auto;padding:0 20px 36px;color:#94A3B8;font-size:12.5px;text-align:center}
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    background:var(--navy);color:#fff;padding:12px 22px;border-radius:10px;
+    font-weight:600;font-size:14.5px;box-shadow:0 8px 24px rgba(15,23,42,.3);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#">Калькулятор переводчика<small>EN ↔ RU · Нефтегаз и инжиниринг</small></a>
+    <a class="back" href="index.html">← На главную</a>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Калькулятор технического переводчика и LQA-редактора</h1>
+    <p>Расчёт стоимости заказа и объективная оценка качества перевода по штрафным баллам.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Разделы калькулятора">
+    <button role="tab" id="tab-calc" aria-selected="true" aria-controls="panel-calc" type="button">Расчёт заказа</button>
+    <button role="tab" id="tab-lqa" aria-selected="false" aria-controls="panel-lqa" tabindex="-1" type="button">Оценка качества (LQA)</button>
+  </div>
+
+  <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
+    <div class="grid">
+      <div class="card">
+        <h2>Объём</h2>
+        <div class="seg" role="radiogroup" aria-label="Единицы объёма">
+          <label>
+            <input type="radio" name="mode" value="chars" checked>
+            <span>Знаки с пробелами</span>
+          </label>
+          <label>
+            <input type="radio" name="mode" value="pages">
+            <span>Условные страницы</span>
+          </label>
+        </div>
+        <div class="field">
+          <label for="volume" id="volumeLabel">Знаков с пробелами</label>
+          <input type="number" id="volume" min="0" step="1" inputmode="decimal" value="1800">
+          <div class="hint" id="volumeHint">≈ 1,0 усл. стр.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="block">
+          <h2>Услуга</h2>
+          <div class="opts" role="radiogroup" aria-label="Услуга">
+            <label class="opt">
+              <input type="radio" name="service" value="600" data-name="Письменный перевод (600 ₽/стр.)" checked>
+              <span class="opt-body">
+                <span class="opt-name">Письменный перевод</span>
+                <span class="opt-price">600 ₽/стр.</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="service" value="300" data-name="Вычитка/редактура LQA (300 ₽/стр.)">
+              <span class="opt-body">
+                <span class="opt-name">Вычитка / редактура LQA</span>
+                <span class="opt-price">300 ₽/стр.</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <div class="block">
+          <h2>Коэффициент сложности</h2>
+          <div class="opts" role="radiogroup" aria-label="Коэффициент сложности">
+            <label class="opt">
+              <input type="radio" name="coeff" value="1" data-name="Стандарт" checked>
+              <span class="opt-body">
+                <span class="opt-name">Стандарт</span>
+                <span class="opt-price">×1.0</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="coeff" value="1.2" data-name="Нефтегаз/Бурение">
+              <span class="opt-body">
+                <span class="opt-name">Нефтегаз / Бурение</span>
+                <span class="opt-price">×1.2</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="coeff" value="1.3" data-name="Электрика/КИП">
+              <span class="opt-body">
+                <span class="opt-name">Электрика / КИП</span>
+                <span class="opt-price">×1.3</span>
+              </span>
+            </label>
+          </div>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="urgent">
+          Срочный заказ (+30%)
+        </label>
+      </div>
+
+      <div class="card card-results">
+        <h2>Итог расчёта</h2>
+        <div class="res-row"><span>Условные страницы</span><strong id="resPages">1,0</strong></div>
+        <div class="res-row hl"><span>Сумма заказа</span><strong id="resSum">600 ₽</strong></div>
+        <div class="res-row"><span>Ориентировочный срок</span><strong id="resDays">≈ 1 раб. день</strong></div>
+        <button class="copy-btn" id="copyBtn" type="button">Скопировать расчёт</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-lqa" role="tabpanel" aria-labelledby="tab-lqa" hidden>
+    <div class="grid">
+      <div class="card">
+        <h2>Данные проверки</h2>
+        <div class="field" style="margin-top:0">
+          <label for="lqaPages">Проверенный объём, усл. стр.</label>
+          <input type="number" id="lqaPages" min="0" step="0.1" inputmode="decimal" value="10">
+        </div>
+        <div class="err-grid">
+          <div class="field">
+            <label for="errCritical">Critical<em>вес 10</em></label>
+            <input type="number" id="errCritical" min="0" step="1" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="errMajor">Major<em>вес 3</em></label>
+            <input type="number" id="errMajor" min="0" step="1" inputmode="numeric" value="0">
+          </div>
+          <div class="field">
+            <label for="errMinor">Minor<em>вес 1</em></label>
+            <input type="number" id="errMinor" min="0" step="1" inputmode="numeric" value="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-results">
+        <h2>Результат оценки</h2>
+        <div class="res-row"><span>Штрафные баллы</span><strong id="lqaPoints">0</strong></div>
+        <div class="res-row"><span>Индекс ошибок, на 10 стр.</span><strong id="lqaIndex">0,0</strong></div>
+        <div class="verdict-row">
+          <span>Вердикт</span>
+          <span class="badge ok" id="verdict">Принято</span>
+        </div>
+        <div class="hint" style="color:#94A3B8;margin-top:12px">≤ 5 — принято · 5,1–12 — на доработку · &gt; 12 — брак / возврат</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">1 усл. стр. = 1800 знаков с пробелами · Расчёт является ориентировочным</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var CHARS_PER_PAGE = 1800, DAY_NORM = 8, DAY_URGENT = 12;
+  var money = new Intl.NumberFormat('ru-RU', {style:'currency', currency:'RUB', maximumFractionDigits:0});
+  function fmt1(n){ return n.toLocaleString('ru-RU', {minimumFractionDigits:1, maximumFractionDigits:1}); }
+  function fmtInt(n){ return n.toLocaleString('ru-RU', {maximumFractionDigits:0}); }
+  function num(el){
+    var v = parseFloat(String(el.value).replace(',', '.'));
+    return Number.isFinite(v) && v > 0 ? v : 0;
+  }
+  function pluralDays(n){
+    var a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return 'раб. день';
+    if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return 'раб. дня';
+    return 'раб. дней';
+  }
+
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  function selectTab(tab){
+    tabs.forEach(function(t){
+      var on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+  tabs.forEach(function(t){ t.addEventListener('click', function(){ selectTab(t); }); });
+  document.querySelector('[role=tablist]').addEventListener('keydown', function(e){
+    var i = tabs.indexOf(document.activeElement);
+    if (i < 0) return;
+    var j = null;
+    if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+    if (e.key === 'ArrowLeft') j = (i - 1 + tabs.length) % tabs.length;
+    if (j !== null){ e.preventDefault(); tabs[j].focus(); selectTab(tabs[j]); }
+  });
+
+  var volumeEl = document.getElementById('volume'),
+      volumeLabel = document.getElementById('volumeLabel'),
+      volumeHint = document.getElementById('volumeHint'),
+      urgentEl = document.getElementById('urgent'),
+      resPages = document.getElementById('resPages'),
+      resSum = document.getElementById('resSum'),
+      resDays = document.getElementById('resDays'),
+      copyBtn = document.getElementById('copyBtn'),
+      toast = document.getElementById('toast'),
+      lastSummary = '';
+
+  function checked(name){ return document.querySelector('input[name="' + name + '"]:checked'); }
+
+  function recalcOrder(){
+    var charsMode = checked('mode').value === 'chars';
+    var raw = num(volumeEl);
+    var pages, chars;
+    if (charsMode){ chars = raw; pages = raw / CHARS_PER_PAGE; }
+    else { pages = raw; chars = raw * CHARS_PER_PAGE; }
+    volumeLabel.textContent = charsMode ? 'Знаков с пробелами' : 'Условных страниц (1 стр. = 1800 зн.)';
+    volumeHint.textContent = charsMode
+      ? '≈ ' + fmt1(pages) + ' усл. стр.'
+      : '≈ ' + fmtInt(Math.round(chars)) + ' зн. с пробелами';
+
+    var service = checked('service');
+    var rate = parseFloat(service.value);
+    var coeffEl = checked('coeff');
+    var coeff = parseFloat(coeffEl.value);
+    var urgent = urgentEl.checked;
+    var sum = Math.round(pages * rate * coeff * (urgent ? 1.3 : 1));
+    var perDay = urgent ? DAY_URGENT : DAY_NORM;
+    var days = pages > 0 ? Math.max(1, Math.ceil(pages / perDay)) : 0;
+    var daysText = days > 0 ? '≈ ' + days + ' ' + pluralDays(days) : '—';
+
+    resPages.textContent = fmt1(pages);
+    resSum.textContent = money.format(sum);
+    resDays.textContent = daysText;
+
+    var volumeText = charsMode
+      ? fmtInt(Math.round(chars)) + ' зн. с пробелами (' + fmt1(pages) + ' усл. стр.)'
+      : fmt1(pages) + ' усл. стр. (' + fmtInt(Math.round(chars)) + ' зн. с пробелами)';
+    lastSummary = [
+      'Расчёт заказа',
+      'Услуга: ' + service.dataset.name,
+      'Объём: ' + volumeText,
+      'Коэффициент сложности: ' + coeffEl.dataset.name + ' ×' + coeffEl.value,
+      'Срочность: ' + (urgent ? 'да, +30%' : 'нет'),
+      'Итого: ' + money.format(sum),
+      'Срок: ' + daysText
+    ].join('\n');
+  }
+
+  var lqaPagesEl = document.getElementById('lqaPages'),
+      errCritical = document.getElementById('errCritical'),
+      errMajor = document.getElementById('errMajor'),
+      errMinor = document.getElementById('errMinor'),
+      lqaPoints = document.getElementById('lqaPoints'),
+      lqaIndex = document.getElementById('lqaIndex'),
+      verdict = document.getElementById('verdict');
+
+  function recalcLqa(){
+    var pages = num(lqaPagesEl);
+    var points = num(errCritical) * 10 + num(errMajor) * 3 + num(errMinor);
+    var index = pages > 0 ? points / pages * 10 : NaN;
+    lqaPoints.textContent = fmtInt(points);
+    lqaIndex.textContent = Number.isFinite(index) ? fmt1(index) : '—';
+    verdict.className = 'badge';
+    if (!Number.isFinite(index)){
+      verdict.classList.add('none');
+      verdict.textContent = 'Нет данных';
+    } else if (index <= 5){
+      verdict.classList.add('ok');
+      verdict.textContent = 'Принято';
+    } else if (index <= 12){
+      verdict.classList.add('warn');
+      verdict.textContent = 'На доработку';
+    } else {
+      verdict.classList.add('bad');
+      verdict.textContent = 'Брак / Возврат';
+    }
+  }
+
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+  function copyText(t){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t){
+    var ta = document.createElement('textarea');
+    ta.value = t;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+  copyBtn.addEventListener('click', function(){
+    copyText(lastSummary).then(function(ok){
+      showToast(ok ? 'Скопировано!' : 'Не удалось скопировать');
+    });
+  });
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll('input[name="mode"], input[name="service"], input[name="coeff"]'),
+    function(r){ r.addEventListener('change', recalcOrder); }
+  );
+  urgentEl.addEventListener('change', recalcOrder);
+  volumeEl.addEventListener('input', recalcOrder);
+  [lqaPagesEl, errCritical, errMajor, errMinor].forEach(function(el){
+    el.addEventListener('input', recalcLqa);
+  });
+
+  recalcOrder();
+  recalcLqa();
+})();
+</script>
+
+</body>
+</html>
