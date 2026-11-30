@@ -72,6 +72,7 @@ main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
 .card-head h2{font-size:17px;font-weight:800}
 .card-head small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:1px}
 .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.field{min-width:0}
 .field label{
   display:block;font-size:11.5px;font-weight:700;color:var(--muted);
   text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;
@@ -99,10 +100,19 @@ main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
   box-shadow:0 8px 20px rgba(15,23,42,.35);z-index:50;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.bottom-nav{text-align:center;margin-top:24px}
+.back-bottom{
+  display:inline-block;padding:12px 24px;
+  border:1px solid var(--line);border-radius:10px;background:var(--card);
+  color:var(--text);font-size:14px;font-weight:700;text-decoration:none;
+  transition:border-color .15s,color .15s;
+}
+.back-bottom:hover{border-color:var(--orange);color:var(--orange-dark)}
+.back-bottom:active{transform:translateY(1px)}
 @media (max-width:640px){
   main{padding:20px 14px 40px}
   .intro h1{font-size:20px}
-  .fields{grid-template-columns:1fr}
+  .fields{grid-template-columns:minmax(0,1fr)}
   .toolbar{margin-top:14px}
 }
 </style>
@@ -292,6 +302,10 @@ main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
       </div>
     </div>
   </section>
+
+  <div class="bottom-nav">
+    <a class="back-bottom" href="index.html">← На главную</a>
+  </div>
 </main>
 
 <div id="toast" class="toast"></div>
