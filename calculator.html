@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Калькулятор технического переводчика и LQA-редактора</title>
+<meta name="description" content="Онлайн-калькулятор стоимости технического перевода: знаки и условные страницы, коэффициенты сложности, срочность и объективная оценка качества перевода по LQA-баллам.">
+<link rel="icon" type="image/png" href="assets/logo-96.png">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   :root{
     --navy:#0F172A;--navy-2:#1E293B;--line:#E2E8F0;--bg:#F1F5F9;--card:#FFFFFF;
-    --text:#0F172A;--muted:#64748B;--orange:#F59E0B;--orange-dark:#D97706;
+    --text:#0F172A;--muted:#5B6779;--orange:#F59E0B;--orange-dark:#D97706;
     --ok:#15803D;--ok-bg:#DCFCE7;--warn:#B45309;--warn-bg:#FEF3C7;--bad:#DC2626;--bad-bg:#FEE2E2;
   }
   body{
@@ -138,7 +140,7 @@
   .badge.none{background:#E2E8F0;color:var(--muted)}
   .verdict-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0 2px}
   .verdict-row > span{color:#CBD5E1;font-size:14px}
-  .foot{max-width:960px;margin:0 auto;padding:0 20px 36px;color:#94A3B8;font-size:12.5px;text-align:center}
+  .foot{max-width:960px;margin:0 auto;padding:0 20px 36px;color:#5B6779;font-size:12.5px;text-align:center}
   .toast{
     position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
     background:var(--navy);color:#fff;padding:12px 22px;border-radius:10px;
@@ -289,7 +291,7 @@
           <span>Вердикт</span>
           <span class="badge ok" id="verdict">Принято</span>
         </div>
-        <div class="hint" style="color:#94A3B8;margin-top:12px">≤ 5 — принято · 5,1–12 — на доработку · &gt; 12 — брак / возврат</div>
+        <div class="hint" style="margin-top:12px">≤ 5 — принято · 5,1–12 — на доработку · &gt; 12 — брак / возврат</div>
       </div>
     </div>
   </section>
