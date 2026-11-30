@@ -36,6 +36,13 @@ body{
   transition:background .15s;
 }
 .back:hover{background:rgba(252,211,77,.12)}
+.breadcrumbs{margin-bottom:18px}
+.breadcrumbs ol{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.breadcrumbs li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.breadcrumbs li+li::before{content:'→';color:#94A3B8}
+.breadcrumbs a{color:var(--muted);text-decoration:none;border-bottom:1px dashed #CBD5E1;transition:color .15s,border-bottom-color .15s}
+.breadcrumbs a:hover{color:var(--orange-dark);border-bottom-color:var(--orange)}
+.breadcrumbs [aria-current="page"]{color:var(--navy);font-weight:600}
 main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
 .intro h1{font-size:23px;font-weight:800;line-height:1.25}
 .intro p{color:var(--muted);font-size:14px;margin-top:6px;max-width:760px}
@@ -126,6 +133,12 @@ main{max-width:960px;margin:0 auto;padding:26px 20px 48px}
 </div>
 
 <main>
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="index.html">Главная</a></li>
+      <li><span aria-current="page">Конвертер</span></li>
+    </ol>
+  </nav>
   <div class="intro">
     <h1>Инженерный конвертер для технического переводчика</h1>
     <p>Введите число в любое поле — остальные поля карточки пересчитаются мгновенно. Кнопка «Копировать» копирует значение вместе с единицей измерения (например, 145.04 psi).</p>

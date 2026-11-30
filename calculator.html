@@ -29,6 +29,13 @@
     transition:color .2s,border-color .2s;white-space:nowrap;flex:0 0 auto;
   }
   .back:hover{color:#fff;border-color:var(--orange)}
+  .breadcrumbs{margin-bottom:18px}
+  .breadcrumbs ol{list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+  .breadcrumbs li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .breadcrumbs li+li::before{content:'→';color:#94A3B8}
+  .breadcrumbs a{color:var(--muted);text-decoration:none;border-bottom:1px dashed #CBD5E1;transition:color .15s,border-bottom-color .15s}
+  .breadcrumbs a:hover{color:var(--orange-dark);border-bottom-color:var(--orange)}
+  .breadcrumbs [aria-current="page"]{color:var(--navy);font-weight:600}
   main{max-width:960px;margin:0 auto;padding:26px 20px 40px}
   .intro{margin-bottom:20px}
   .intro h1{font-size:23px;font-weight:800;color:var(--navy);letter-spacing:.2px}
@@ -151,6 +158,12 @@
 </header>
 
 <main>
+  <nav class="breadcrumbs" aria-label="Хлебные крошки">
+    <ol>
+      <li><a href="index.html">Главная</a></li>
+      <li><span aria-current="page">Калькулятор</span></li>
+    </ol>
+  </nav>
   <div class="intro">
     <h1>Калькулятор технического переводчика и LQA-редактора</h1>
     <p>Расчёт стоимости заказа и объективная оценка качества перевода по штрафным баллам.</p>
